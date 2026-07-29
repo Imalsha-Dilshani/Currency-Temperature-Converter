@@ -85,27 +85,64 @@ The application follows a distributed architecture where frontend applications c
 
 # 🏗️ System Architecture
 
-                     User
-                      |
-                      |
-          ---------------------------
-          |                         |
- Currency Web Client       Temperature Web Client
-      (Node.js)                 (Node.js)
+                         USER
+                          |
+                          |
+                    Web Browser
+                          |
+          --------------------------------
+          |                              |
+          |                              |
+          v                              v
 
-          |                         |
++----------------------+       +----------------------+
+| Currency Web Client  |       | Temperature Web      |
+|     Node.js          |       | Client Node.js       |
+|     Port:3002        |       |     Port:3001        |
++----------------------+       +----------------------+
 
- Currency Backend          Temperature Backend
-  (Spring Boot)             (Spring Boot)
+          |                              |
+          | REST API Requests             |
+          |                              |
 
-          |                         |
+          v                              v
 
-          ---------------------------
-                      |
-                 MongoDB Database
 
-                      |
-                API Key Service
++----------------------+       +----------------------+
+| Currency Backend     |       | Temperature Backend  |
+| Spring Boot          |       | Spring Boot          |
+| Port:8081            |       | Port:8082            |
++----------------------+       +----------------------+
+
+          |                              |
+          |                              |
+
+          -------------------------------
+                         |
+                         v
+
+              +-------------------+
+              |     MongoDB       |
+              |    Port:27017      |
+              |
+              | Database:
+              | CurrencyConverter |
+              |
+              | Collections:
+              | - apiKey          |
+              | - currencyLog     |
+              | - temperatureLog  |
+              +-------------------+
+
+
+                         |
+                         v
+
+              +-------------------+
+              | API Key Service   |
+              | Authentication    |
+              +-------------------+
+
 
 
 ---
@@ -150,43 +187,92 @@ The application follows a distributed architecture where frontend applications c
 
 ---
 
-# 📂 Project Structure
+## 📂 Project Structure
 
 SOC_Project_01
 │
-├── CurrencyConverter
-│ │
-│ ├── src
-│ ├── Dockerfile
-│ └── pom.xml
+├── 📁 CurrencyConverter
+│   │
+│   ├── src/main/java
+│   │   └── com.example.CurrencyConverter
+│   │       │
+│   │       ├── controller
+│   │       │   └── CurrencyController.java
+│   │       │
+│   │       ├── model
+│   │       │   ├── ApiKey.java
+│   │       │   └── CurrencyLog.java
+│   │       │
+│   │       ├── repository
+│   │       │   ├── ApiKeyRepository.java
+│   │       │   └── CurrencyRepository.java
+│   │       │
+│   │       ├── service
+│   │       │   └── CurrencyService.java
+│   │       │
+│   │       └── CurrencyConverterApplication.java
+│   │
+│   ├── src/main/resources
+│   │   └── application.yaml
+│   │
+│   ├── Dockerfile
+│   └── pom.xml
 │
-├── tempconverter
-│ │
-│ ├── src
-│ ├── Dockerfile
-│ └── pom.xml
 │
-├── currency-web-client
-│ │
-│ ├── index.html
-│ ├── server.js
-│ └── Dockerfile
+├── 📁 tempconverter
+│   │
+│   ├── src/main/java
+│   │   └── com.example.tempconverter
+│   │       │
+│   │       ├── controller
+│   │       │   └── TemperatureController.java
+│   │       │
+│   │       ├── model
+│   │       │   ├── ApiKey.java
+│   │       │   └── TemperatureLog.java
+│   │       │
+│   │       ├── repository
+│   │       │   ├── ApiKeyRepository.java
+│   │       │   └── TemperatureRepository.java
+│   │       │
+│   │       ├── service
+│   │       │   └── TemperatureService.java
+│   │       │
+│   │       └── TempconverterApplication.java
+│   │
+│   ├── src/main/resources
+│   │   └── application.yaml
+│   │
+│   ├── Dockerfile
+│   └── pom.xml
 │
-├── tempconverter-web-client
-│ │
-│ ├── index.html
-│ ├── server.js
-│ └── Dockerfile
 │
-├── api-key-service
+├── 📁 currency-web-client
+│   │
+│   ├── index.html
+│   ├── server.js
+│   ├── package.json
+│   ├── package-lock.json
+│   └── Dockerfile
 │
-├── Docker-compose.yml
 │
-├── package.json
+├── 📁 tempconverter-web-client
+│   │
+│   ├── index.html
+│   ├── server.js
+│   ├── package.json
+│   ├── package-lock.json
+│   └── Dockerfile
 │
-└── README.md
-
-
+│
+├── 📁 api-key-service
+│
+│
+├── 📄 Docker-compose.yml
+├── 📄 package.json
+├── 📄 package-lock.json
+├── 📄 README.md
+└── 📄 .gitignore
 ---
 
 # 🚀 Application Services
@@ -216,31 +302,15 @@ Collections:
 ## Docker Deployment
 Build and Run Containers
 
-Navigate to project folder:
-
-cd SOC_Project_01
-
-Build images:
-
-docker-compose build
-
-Start application:
-
-docker-compose up
-
-Run in background:
-
-docker-compose up -d
-
-Check containers:
-
-docker ps
-
-Stop containers:
-docker-compose down
+Navigate to project folder: cd SOC_Project_01
+Build images: docker-compose build
+Start application: docker-compose up
+Run in background: docker-compose up -d
+Check containers: docker ps
+Stop containers: docker-compose down
 
 ## ⚙️ Installation Guide
-# Requirements
+Requirements
 
 Install the following:
 
@@ -251,7 +321,7 @@ Docker Desktop
 MongoDB
 Git
 
-# Clone Repository
+## Clone Repository
 git clone https://github.com/Imalsha-Dilshani/Currency-Temperature-Converter.git
 
 ## 🧪 Testing
@@ -280,7 +350,7 @@ Code checkout
 Build verification
 Automated workflow execution
 
-Location:
+## Location:
 
 .github/workflows/ci-cd.yml
 
