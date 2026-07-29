@@ -1,0 +1,45 @@
+name: CI/CD Pipeline for Multi-Service Project
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Checkout Code
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # 2. Docker Hub Login
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  
+    - name: Build and Push Backend Image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./spring-boot-backend
+        push: true
+        tags: ${{ secrets.DOCKERHUB_USERNAME }}/currency-backend:latest
+
+    - name: Build and Push Currency Frontend Image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./currency-web-client
+        push: true
+        tags: ${{ secrets.DOCKERHUB_USERNAME }}/currency-frontend:latest
+
+    
+    - name: Build and Push Temperature Frontend Image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./temperature-web-client
+        push: true
+        tags: ${{ secrets.DOCKERHUB_USERNAME }}/temperature-frontend:latest

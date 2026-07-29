@@ -1,0 +1,7 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://mongodb:27017/tempconverter
+
+server:
+  port: 8082

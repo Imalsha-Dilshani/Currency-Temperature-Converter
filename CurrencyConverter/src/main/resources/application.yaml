@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: CurrencyConverter
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017
+      database: CurrencyConverter
+
+server:
+  port: 8081

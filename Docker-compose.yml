@@ -1,0 +1,157 @@
+version: "3.8"
+
+services:
+
+  # ===============================
+  # MongoDB
+  # ===============================
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+
+    ports:
+      - "27017:27017"
+
+    volumes:
+      - mongo-data:/data/db
+
+    networks:
+      - soc_network
+
+
+  # ===============================
+  # API Key Service
+  # ===============================
+  api-key-service:
+    build:
+      context: ./api-key-service
+      dockerfile: Dockerfile
+
+    container_name: api-key-service
+
+    ports:
+      - "4000:4000"
+
+    networks:
+      - soc_network
+
+
+
+  # ===============================
+  # Temperature Spring Boot Backend
+  # ===============================
+  temperature-backend:
+    build:
+      context: ./tempconverter
+      dockerfile: Dockerfile
+
+    container_name: temperature-backend
+
+    ports:
+      - "8082:8082"
+
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/tempconverter
+      API_KEY_SERVICE_URL: http://api-key-service:4000
+
+    depends_on:
+      - mongodb
+      - api-key-service
+
+    networks:
+      - soc_network
+
+
+
+  # ===============================
+  # Temperature Node Frontend
+  # ===============================
+  temperature-frontend:
+    build:
+      context: ./tempconverter-web-client
+      dockerfile: Dockerfile
+
+    container_name: temperature-frontend
+
+    ports:
+      - "3001:3001"
+
+    environment:
+      BACKEND_HOST: temperature-backend
+      BACKEND_PORT: 8082
+
+    depends_on:
+      - temperature-backend
+
+    networks:
+      - soc_network
+
+
+
+  # ===============================
+  # Currency Spring Boot Backend
+  # ===============================
+  currency-backend:
+    build:
+      context: ./CurrencyConverter
+      dockerfile: Dockerfile
+
+    container_name: currency-backend
+
+    ports:
+      - "8081:8081"
+
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/CurrencyConverter
+      API_KEY_SERVICE_URL: http://api-key-service:4000
+
+    depends_on:
+      - mongodb
+      - api-key-service
+
+    networks:
+      - soc_network
+
+
+
+  # ===============================
+  # Currency Frontend
+  # ===============================
+  currency-frontend:
+    build:
+      context: ./currency-web-client
+      dockerfile: Dockerfile
+
+    container_name: currency-frontend
+
+    ports:
+      - "3002:3002"
+
+    environment:
+      BACKEND_HOST: currency-backend
+      BACKEND_PORT: 8081
+
+    depends_on:
+      - currency-backend
+
+    networks:
+      - soc_network
+
+
+
+# ===============================
+# Network
+# ===============================
+networks:
+
+  soc_network:
+    driver: bridge
+
+
+
+# ===============================
+# Mongo Volume
+# ===============================
+volumes:
+
+  mongo-data:

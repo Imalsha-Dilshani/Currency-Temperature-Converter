@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Temperature Converter</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f7cf8f;
+    display: flex;
+    justify-content: center;
+    padding-top: 50px;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    width: 500px;
+}
+
+h2 {
+    text-align: center;
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 18px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+.output-box {
+    margin-top: 25px;
+    background: #e9ecef;
+    padding: 20px;
+    border-radius: 5px;
+    font-size: 18px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Temperature Converter</h2>
+
+
+<div class="form-group">
+<label>Temperature Value</label>
+<input type="number" id="tempValue" placeholder="Enter Temperature">
+</div>
+
+
+<div class="form-group">
+<label>Select Unit</label>
+
+<select id="unit">
+    <option value="CELSIUS">Celsius (C)</option>
+    <option value="FAHRENHEIT">Fahrenheit (F)</option>
+</select>
+
+</div>
+
+
+<button onclick="convertTemperature()">
+Convert
+</button>
+
+<div id="outputArea" class="output-box">
+Result will appear here...
+</div>
+
+<button onclick="loadHistory()">View History</button>
+
+<div id="historyArea" class="output-box">
+History will appear here...
+</div>
+</div>
+
+
+<script>
+
+
+const API_URL = "http://localhost:3001/api/convert";
+
+
+
+async function convertTemperature(){
+
+
+    const value = document.getElementById("tempValue").value;
+
+    const unit = document.getElementById("unit").value;
+
+    const output = document.getElementById("outputArea");
+
+
+
+    if(value === ""){
+
+        output.innerText = 
+        "Please enter temperature.";
+
+        return;
+    }
+
+
+
+    try{
+
+
+        const response = await fetch(API_URL, {
+
+            method:"POST",
+
+            headers:{
+
+                "Content-Type":"application/json",
+
+                "x-api-key":"12345"
+
+            },
+
+
+            body: JSON.stringify({
+
+                value:value,
+
+                unit:unit
+
+            })
+
+        });
+
+
+
+        const data = await response.json();
+
+
+
+        if(!response.ok){
+
+            throw new Error(
+                data.error || "Server Error"
+            );
+
+        }
+
+
+
+        output.innerText =
+
+`Conversion Successful
+
+Input : ${data.result.inputTemperature} °${data.result.inputUnit}
+
+Output : ${data.result.outputTemperature.toFixed(2)} °${data.result.outputUnit}
+
+Saved Successfully`;
+
+
+
+    }
+    catch(error){
+
+
+        output.innerText =
+        "Error : " + error.message;
+
+
+    }
+
+
+}
+async function loadHistory() {
+
+    const history = document.getElementById("historyArea");
+
+    try {
+
+        const response = await fetch("/api/history");
+
+        const data = await response.json();
+
+        let text = "Temperature History\n\n";
+
+        data.forEach(item => {
+
+            text += `${item.inputTemperature} °${item.inputUnit} ➡️ ${item.outputTemperature.toFixed(2)} °${item.outputUnit}\n`;
+            text += `Date: ${item.timestamp}\n\n`;
+
+        });
+
+        history.innerText = text;
+
+    } catch (error) {
+
+        history.innerText = "Error loading history";
+
+    }
+
+}
+
+</script>
+
+
+</body>
+</html>

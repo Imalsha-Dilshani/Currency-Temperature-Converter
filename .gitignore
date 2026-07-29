@@ -1,0 +1,18 @@
+# API Keys
+.env
+application.properties
+api-key-service
+
+
+# Node
+node_modules/
+
+# Java
+target/
+
+# Docker
+*.log
+
+# IDE
+.vscode/
+.idea/

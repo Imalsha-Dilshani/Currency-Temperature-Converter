@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter (USD / LKR)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #bce3c4;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            width: 500px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #444;
+            font-size: 18px;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 18px;
+        }
+        button {
+            margin-top: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #218838;
+        }
+        .output-box {
+            margin-top: 25px;
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 5px;
+            white-space: pre-line;
+            font-size: 18px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Currency Converter</h2>
+
+    <div class="form-group">
+        <label>Enter Amount</label>
+        <input type="number" id="amountValue" placeholder="Enter Amount">
+    </div>
+
+    <div class="form-group">
+        <label>Select Conversion</label>
+        <select id="conversionType">
+            <option value="USD_TO_LKR">USD to LKR</option>
+            <option value="LKR_TO_USD">LKR to USD</option>
+        </select>
+    </div>
+
+    <button onclick="convertCurrency()">Convert</button>
+     <div id="InputArea" class="Input-box"></div>
+    <div id="outputArea" class="output-box">
+        Result will appear here...
+    </div>
+    <button onclick="loadHistory()">View History</button>
+
+<div id="historyArea" class="output-box">
+History will appear here...
+</div>
+</div>
+
+<script>
+async function convertCurrency(){
+    const amount = document.getElementById("amountValue").value;
+    const type = document.getElementById("conversionType").value;
+    const output = document.getElementById("outputArea");
+
+    if(amount === ""){
+        output.innerText = "Please enter an amount.";
+        return;
+    }
+
+    try {
+        output.innerText = "Converting...";
+
+        // 💡 Query Parameter සහ Body දෙකෙන්ම දත්ත සර්වර් එකට යැවීම
+        const response = await fetch(`/api/currency/convert?amount=${amount}&type=${type}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ amount: parseFloat(amount), type: type })
+        });
+
+        // 💡 ප්‍රධානම වෙනස: කෙලින්ම json() නොකර response එක text එකක් විදිහට මුලින්ම ගන්නවා
+        const responseText = await response.text();
+        
+        // සිදුවූයේ කුමක්දැයි බලාගැනීමට log එකක් දැමීම
+        console.log("Server Response Text:", responseText);
+
+        // සර්වර් එකෙන් HTML එකක් (Error Page) ආවොත් ඒක JSON විදිහට parse කරන්න යන්නේ නැහැ
+        if (responseText.trim().startsWith("<!DOCTYPE") || responseText.includes("<html")) {
+            throw new Error("Spring Boot returned HTML Error Page instead of JSON data. Please check Spring Boot Terminal Console for exceptions!");
+        }
+
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch(e) {
+            throw new Error("Invalid response format from server: " + responseText.substring(0, 50));
+        }
+
+        if(!response.ok){
+            throw new Error(data.message || data.error || "Server Error : " + response.status);
+        }
+
+        const resultData = data.result;
+
+const finalResult = resultData.outputAmount ?? "0.00";
+const fromUnit = resultData.inputUnit ?? (type === "USD_TO_LKR" ? "USD" : "LKR");
+const toUnit = resultData.outputUnit ?? (type === "USD_TO_LKR" ? "LKR" : "USD");
+
+        output.innerText = `Conversion Successful\n\n${amount} ${fromUnit} ➡️ ${Number(finalResult).toFixed(2)} ${toUnit}`;
+
+    } catch(error) {
+        output.innerText = "Error: " + error.message;
+        console.error("Conversion Error Details:", error);
+    }
+    
+}
+async function loadHistory(){
+
+    const history = document.getElementById("historyArea");
+
+    try{
+
+        const response = await fetch("/api/currency/history");
+
+        const data = await response.json();
+
+        let text = "Conversion History\n\n";
+
+        data.forEach(item => {
+
+            text += `${item.inputAmount} ${item.inputUnit} ➡️ ${item.outputAmount.toFixed(2)} ${item.outputUnit}\n`;
+            text += `Date: ${item.timestamp}\n\n`;
+
+        });
+
+        history.innerText = text;
+
+    }
+    catch(error){
+
+        history.innerText = "Error loading history";
+
+        console.error(error);
+
+    }
+
+}
+</script>
+</body>
+</html>
