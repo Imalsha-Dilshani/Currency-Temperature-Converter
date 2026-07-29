@@ -145,90 +145,111 @@ flowchart TD
 | Postman | API Testing |
 
 ---
-
 ## 📂 Project Structure
 
+```text
 SOC_Project_01
 │
+├── 📁 .github
+│   └── 📁 workflows
+│       └── ci-cd.yml
+│
 ├── 📁 CurrencyConverter
-│ │
-│ ├── 📁 src/main/java/com/example/CurrencyConverter
-│ │ │
-│ │ ├── 📁 controller
-│ │ │ └── CurrencyController.java
-│ │ │
-│ │ ├── 📁 model
-│ │ │ ├── ApiKey.java
-│ │ │ └── CurrencyLog.java
-│ │ │
-│ │ ├── 📁 repository
-│ │ │ ├── ApiKeyRepository.java
-│ │ │ └── CurrencyRepository.java
-│ │ │
-│ │ ├── 📁 service
-│ │ │ └── CurrencyService.java
-│ │ │
-│ │ └── CurrencyConverterApplication.java
-│ │
-│ ├── 📁 src/main/resources
-│ │ └── application.yaml
-│ │
-│ ├── Dockerfile
-│ └── pom.xml
+│   │
+│   ├── 📁 src
+│   │   ├── 📁 main
+│   │   │   ├── 📁 java
+│   │   │   │   └── 📁 com.example.CurrencyConverter
+│   │   │   │       │
+│   │   │   │       ├── 📁 controller
+│   │   │   │       │   ├── CurrencyController.java
+│   │   │   │       │   └── HomeController.java
+│   │   │   │       │
+│   │   │   │       ├── 📁 model
+│   │   │   │       │   ├── ApiKey.java
+│   │   │   │       │   └── CurrencyLog.java
+│   │   │   │       │
+│   │   │   │       ├── 📁 repository
+│   │   │   │       │   ├── ApiKeyRepository.java
+│   │   │   │       │   └── CurrencyRepository.java
+│   │   │   │       │
+│   │   │   │       ├── 📁 service
+│   │   │   │       │   └── CurrencyService.java
+│   │   │   │       │
+│   │   │   │       └── CurrencyConverterApplication.java
+│   │   │   │
+│   │   │   └── 📁 resources
+│   │   │       └── application.yaml
+│   │   │
+│   │   └── 📁 test
+│   │
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── mvnw
 │
 │
 ├── 📁 tempconverter
-│ │
-│ ├── 📁 src/main/java/com/example/tempconverter
-│ │ │
-│ │ ├── 📁 controller
-│ │ │ └── TemperatureController.java
-│ │ │
-│ │ ├── 📁 model
-│ │ │ ├── ApiKey.java
-│ │ │ └── TemperatureLog.java
-│ │ │
-│ │ ├── 📁 repository
-│ │ │ ├── ApiKeyRepository.java
-│ │ │ └── TemperatureRepository.java
-│ │ │
-│ │ ├── 📁 service
-│ │ │ └── TemperatureService.java
-│ │ │
-│ │ └── TempconverterApplication.java
-│ │
-│ ├── 📁 src/main/resources
-│ │ └── application.yaml
-│ │
-│ ├── Dockerfile
-│ └── pom.xml
+│   │
+│   ├── 📁 src
+│   │   ├── 📁 main
+│   │   │   ├── 📁 java
+│   │   │   │   └── 📁 com.example.tempconverter
+│   │   │   │       │
+│   │   │   │       ├── 📁 controller
+│   │   │   │       │   ├── HomeController.java
+│   │   │   │       │   └── TemperatureController.java
+│   │   │   │       │
+│   │   │   │       ├── 📁 model
+│   │   │   │       │   ├── ApiKey.java
+│   │   │   │       │   └── TemperatureLog.java
+│   │   │   │       │
+│   │   │   │       ├── 📁 repository
+│   │   │   │       │   ├── ApiKeyRepository.java
+│   │   │   │       │   └── TemperatureRepository.java
+│   │   │   │       │
+│   │   │   │       ├── 📁 service
+│   │   │   │       │   └── TemperatureService.java
+│   │   │   │       │
+│   │   │   │       └── TempconverterApplication.java
+│   │   │   │
+│   │   │   └── 📁 resources
+│   │   │       └── application.yaml
+│   │   │
+│   │   └── 📁 test
+│   │
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── mvnw
 │
 │
 ├── 📁 currency-web-client
-│ │
-│ ├── index.html
-│ ├── server.js
-│ ├── package.json
-│ ├── package-lock.json
-│ └── Dockerfile
+│   │
+│   ├── index.html
+│   ├── server.js
+│   ├── package.json
+│   ├── package-lock.json
+│   └── Dockerfile
 │
 │
 ├── 📁 tempconverter-web-client
-│ │
-│ ├── index.html
-│ ├── server.js
-│ ├── package.json
-│ ├── package-lock.json
-│ └── Dockerfile
+│   │
+│   ├── index.html
+│   ├── server.js
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── temp-web.env
+│   └── Dockerfile
 │
 │
 ├── 📁 api-key-service
+│
 │
 ├── 📄 Docker-compose.yml
 ├── 📄 package.json
 ├── 📄 package-lock.json
 ├── 📄 .gitignore
 └── 📄 README.md
+```
 ---
 
 # 🚀 Application Services
