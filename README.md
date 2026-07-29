@@ -82,63 +82,28 @@ The application follows a distributed architecture where frontend applications c
 - CI/CD workflow support.
 
 ---
+## 🏗️ System Architecture
 
-# 🏗️ System Architecture  USER
-                           |
-                           |
-                    +-------------+
-                    | Web Browser |
-                    +-------------+
-                           |
-                           |
-        -----------------------------------------
-        |                                       |
-        v                                       v
+```mermaid
+flowchart TD
 
-+------------------------+          +------------------------+
-|  Currency Web Client   |          | Temperature Web Client |
-|       Node.js          |          |        Node.js         |
-|       Port:3002        |          |        Port:3001       |
-+------------------------+          +------------------------+
+    A[User] --> B[Web Browser]
 
-        |                                       |
-        |          REST API Requests            |
-        |                                       |
-        v                                       v
+    B --> C[Currency Web Client<br/>Node.js<br/>Port:3002]
+    B --> D[Temperature Web Client<br/>Node.js<br/>Port:3001]
 
+    C --> E[Currency Backend<br/>Spring Boot<br/>Port:8081]
+    D --> F[Temperature Backend<br/>Spring Boot<br/>Port:8082]
 
-+------------------------+          +------------------------+
-|   Currency Backend     |          | Temperature Backend    |
-|     Spring Boot        |          |      Spring Boot       |
-|      Port:8081         |          |       Port:8082        |
-+------------------------+          +------------------------+
+    E --> G[(MongoDB<br/>Port:27017)]
+    F --> G
 
-        |                                       |
-        |                                       |
-        -----------------------------------------
-                           |
-                           v
+    G --> H[Database: CurrencyConverter]
+    H --> I[Collections:<br/>apiKey<br/>currencyLog<br/>temperatureLog]
 
-                 +--------------------+
-                 |       MongoDB      |
-                 |      Port:27017    |
-                 |                    |
-                 | Database:          |
-                 | CurrencyConverter  |
-                 |                    |
-                 | Collections:       |
-                 | - apiKey           |
-                 | - currencyLog      |
-                 | - temperatureLog   |
-                 +--------------------+
-
-                           |
-                           v
-
-                 +--------------------+
-                 |   API Key Service  |
-                 |  Authentication    |
-                 +--------------------+
+    E --> J[API Key Service<br/>Authentication]
+    F --> J
+```
 ---
 
 # 🛠️ Technologies Used
